@@ -141,18 +141,27 @@ impl<T: ComplexField + Copy> System<T> for Rotating1D {
         let dlambda = delta * lambda;
 
         if ell != zero {
-            let rot = T::from_subset(&self.m) * rot;
-            let omega_rsq = (lambda * (freq - rot) + two * rot) * (freq - rot);
-            let rel_rot = two * rot / (lambda * (freq - rot) + two * rot);
+            if rot == zero || self.m == 0. {
+                let omega_rsq = dlambda / (freq.powi(2) * c1);
 
-            *output.index_mut((0, 0)) += -dlambda * rel_rot;
-            *output.index_mut((0, 1)) += dlambda.powi(2) / (omega_rsq * dc1);
-            *output.index_mut((0, 2)) += dlambda.powi(2) / (omega_rsq * dc1);
+                *output.index_mut((0, 1)) += omega_rsq;
+                *output.index_mut((0, 2)) += omega_rsq;
 
-            *output.index_mut((1, 1)) += dlambda * rel_rot;
-            *output.index_mut((1, 2)) += dlambda * rel_rot;
-            *output.index_mut((1, 0)) +=
-                dc1 * (freq - rot).powi(2) * (one - (two * rot).powi(2) / omega_rsq);
+                *output.index_mut((1, 0)) += delta * (freq.powi(2) * c1);
+            } else {
+                let rot = T::from_subset(&self.m) * rot;
+                let omega_rsq = (lambda * (freq - rot) + two * rot) * (freq - rot);
+                let rel_rot = two * rot / (lambda * (freq - rot) + two * rot);
+
+                *output.index_mut((0, 0)) += -dlambda * rel_rot;
+                *output.index_mut((0, 1)) += dlambda.powi(2) / (omega_rsq * dc1);
+                *output.index_mut((0, 2)) += dlambda.powi(2) / (omega_rsq * dc1);
+
+                *output.index_mut((1, 1)) += dlambda * rel_rot;
+                *output.index_mut((1, 2)) += dlambda * rel_rot;
+                *output.index_mut((1, 0)) +=
+                    dc1 * (freq - rot).powi(2) * (one - (two * rot).powi(2) / omega_rsq);
+            }
         } else {
             *output.index_mut((1, 0)) += dc1 * freq.powi(2);
         }
