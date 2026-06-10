@@ -248,7 +248,7 @@ where
 
 #[cfg(test)]
 mod test {
-    use std::{num::NonZeroU64, path::PathBuf};
+    use std::{fmt::Write as _, fs::File, io::Write as _, num::NonZeroU64, path::PathBuf};
 
     use itertools::Itertools;
 
@@ -297,150 +297,84 @@ mod test {
             .collect_vec()
     }
 
+    fn assert_eq_farr(left: &[f64], right: &[f64], fail_path: &str) {
+        if left != right {
+            let mut failed = File::create(fail_path).unwrap();
+            write!(failed, "{:#?}", left).unwrap();
+
+            let mut panic_msg = String::new();
+
+            writeln!(panic_msg, "assertion `left == right` failed").unwrap();
+
+            if left.len() != right.len() {
+                writeln!(panic_msg, "number of solutions is different").unwrap();
+            } else {
+                let mut ulp_difference = vec![0; left.len()];
+
+                for i in 0..left.len() {
+                    ulp_difference[i] = left[i].to_bits().abs_diff(right[i].to_bits());
+                }
+
+                writeln!(panic_msg, "ulp difference: {:?}", ulp_difference).unwrap();
+            }
+
+            panic!("{}", panic_msg);
+        }
+    }
+
     #[test]
     fn test_frequencies_colloc2() {
         let frequencies = compute_frequencies(DifferenceSchemes::Colloc2, 1);
 
-        assert_eq!(
-            frequencies,
-            [
-                3.535201011228379,
-                4.708493801114231,
-                5.622283033792152,
-                6.637081303839896,
-                7.787238819506522,
-                8.975102056603092,
-                10.16890639225985,
-                11.328480127162212,
-                12.456756151200729,
-                13.596499939016413,
-                14.765682238401588,
-                15.953908717795468,
-                17.148826879008027,
-                18.34731613455383,
-                19.55253105426822,
-                20.76487199954969,
-                21.984359921453198,
-                23.20766192966448,
-                24.433553704284236
-            ]
+        assert_eq_farr(
+            &frequencies,
+            &include!("test/colloc2.rs"),
+            "src/test/colloc2.rs.fail",
         );
     }
 
     #[test]
     fn test_frequencies_colloc4() {
         let frequencies = compute_frequencies(DifferenceSchemes::Colloc4, 1);
-        assert_eq!(
-            frequencies,
-            [
-                3.535204154312691,
-                4.708502672978331,
-                5.622297145286964,
-                6.6370918782803265,
-                7.787237364007961,
-                8.975079647601149,
-                10.16885600533052,
-                11.328393100682678,
-                12.456616220927778,
-                13.596281034199258,
-                14.765368167270632,
-                15.953480477256946,
-                17.148266528872618,
-                18.34659411985872,
-                19.55161739736722,
-                20.76373718225713,
-                21.982978060494954,
-                23.206002871144456,
-                24.431580821844044
-            ]
+
+        assert_eq_farr(
+            &frequencies,
+            &include!("test/colloc4.rs"),
+            "src/test/colloc4.rs.fail",
         );
     }
 
     #[test]
     fn test_frequencies_colloc6() {
         let frequencies = compute_frequencies(DifferenceSchemes::Colloc6, 1);
-        assert_eq!(
-            frequencies,
-            [
-                3.5352041543258275,
-                4.708502672999094,
-                5.622297145335113,
-                6.637091878432071,
-                7.787237364303527,
-                8.975079648031652,
-                10.168856005817386,
-                11.328393101106105,
-                12.456616221162692,
-                13.596281034107673,
-                14.765368166293726,
-                15.953480474754993,
-                17.148266523870348,
-                18.346594111497154,
-                19.55161738446003,
-                20.763737162956268,
-                21.98297803239097,
-                23.206002831397097,
-                24.431580767727027
-            ]
+
+        assert_eq_farr(
+            &frequencies,
+            &include!("test/colloc6.rs"),
+            "src/test/colloc6.rs.fail",
         );
     }
 
     #[test]
     fn test_frequencies_colloc8() {
         let frequencies = compute_frequencies(DifferenceSchemes::Colloc8, 1);
-        assert_eq!(
-            frequencies,
-            [
-                3.5352041543258292,
-                4.708502672999098,
-                5.622297145335121,
-                6.637091878432084,
-                7.787237364303547,
-                8.975079648031677,
-                10.168856005817425,
-                11.328393101106153,
-                12.456616221162752,
-                13.596281034107754,
-                14.765368166293829,
-                15.953480474755118,
-                17.1482665238705,
-                18.346594111497332,
-                19.551617384460208,
-                20.76373716295644,
-                21.982978032391106,
-                23.206002831397146,
-                24.431580767726913
-            ]
+
+        assert_eq_farr(
+            &frequencies,
+            &include!("test/colloc8.rs"),
+            "src/test/colloc8.rs.fail",
         );
     }
 
     #[test]
     fn test_frequencies_radial() {
         let frequencies = compute_frequencies(DifferenceSchemes::Colloc2, 0);
-        assert_eq!(
-            frequencies,
-            [
-                3.3047809428365422,
-                4.266748394071127,
-                5.171693107854907,
-                6.112890318645434,
-                7.202726484657045,
-                8.382725271699115,
-                9.592678470414542,
-                10.775320438533122,
-                11.92009299796021,
-                13.053190370072313,
-                14.210651892830096,
-                15.394001607990237,
-                16.588046889370663,
-                17.785854228084066,
-                18.98774612289027,
-                20.197755749714883,
-                21.41494993956211,
-                22.63655003007807,
-                23.861795461044103
-            ]
-        )
+
+        assert_eq_farr(
+            &frequencies,
+            &include!("test/radial.rs"),
+            "src/test/radial.rs.fail",
+        );
     }
 
     #[test]
